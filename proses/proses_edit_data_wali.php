@@ -4,8 +4,14 @@ include "../connect.php";
 if (isset($_POST['id_wali'])) {
     $id_wali = $_POST['id_wali'];
     $username = $_POST['username'];
-    $password = $_POST['password'];
-    $password_hash = password_hash($password, PASSWORD_BCRYPT);
+    // Password hanya diganti bila diisi. Di-escape sebelum di-hash agar sama
+    // dengan proses_input_wali.php dan proses_login.php.
+    $password = $_POST['password'] ?? '';
+    $set_password = '';
+    if ($password !== '') {
+        $password_hash = password_hash(mysqli_real_escape_string($connect, $password), PASSWORD_BCRYPT);
+        $set_password = "password='" . mysqli_real_escape_string($connect, $password_hash) . "',";
+    }
     $nama = $_POST['nama'];
     $jk = $_POST['jenis_kelamin'];
     $tempat_lahir = $_POST['tempat_lahir'];
@@ -16,8 +22,8 @@ if (isset($_POST['id_wali'])) {
     $email = $_POST['email'];
     $id_siswa = $_POST['id_siswa'];
 
-    $query = mysqli_query($connect, "UPDATE t_wali SET username='" . mysqli_real_escape_string($connect, $username) . "', 
-        password='" . mysqli_real_escape_string($connect, $password_hash) . "', 
+    $query = mysqli_query($connect, "UPDATE t_wali SET username='" . mysqli_real_escape_string($connect, $username) . "',
+        $set_password
         nama='" . mysqli_real_escape_string($connect, $nama) . "',
         jenis_kelamin='" . mysqli_real_escape_string($connect, $jk) . "', 
         tempat_lahir='" . mysqli_real_escape_string($connect, $tempat_lahir) . "', 

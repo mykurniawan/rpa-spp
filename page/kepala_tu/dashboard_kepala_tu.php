@@ -6,6 +6,7 @@ if (!isset($_SESSION['login_status']) || $_SESSION['role'] !== "Kepala TU") {
 }
 ?>
 <?php include "../../connect.php";
+include "../../templates/status_badge.php";
 $kelas    = isset($_GET['kelas']) ? $_GET['kelas'] : '';
 $semester = isset($_GET['semester']) ? $_GET['semester'] : '';
 
@@ -238,7 +239,7 @@ if (!$query) {
                                                     echo "<td>" . htmlspecialchars($data['kelas']) . "</td>";
                                                     // echo "<td>" . htmlspecialchars($data['tgl_lahir']) . "</td>";
                                                     echo "<td>" . htmlspecialchars($data['semester']) . "</td>";
-                                                    echo "<td>" . htmlspecialchars($data['status_validasi']) . "</td>";
+                                                    echo "<td>" . badge_status($data['status_validasi']) . "</td>";
                                                     echo "<td>" . htmlspecialchars($data['jumlah_bayar']) . "</td>";
                                                     echo "<td>" . htmlspecialchars($data['tgl_validasi']) . "</td>";
                                                     // echo "<td>" . htmlspecialchars($data['nama_siswa']) . "</td>";
