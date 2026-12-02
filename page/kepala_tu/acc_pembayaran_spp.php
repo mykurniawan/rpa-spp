@@ -49,6 +49,10 @@ if (!$query) {
         $msg = $_GET['msg'];
         if ($msg === 'acc_success') {
             echo '<div class="alert alert-success alert-dismissible fade show" role="alert">Pembayaran SPP berhasil di ACC.<button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()"></button></div>';
+        } elseif ($msg === 'tolak_success') {
+            echo '<div class="alert alert-warning alert-dismissible fade show" role="alert">Pembayaran SPP ditolak (Rejected).<button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()"></button></div>';
+        } elseif ($msg === 'tolak_failed') {
+            echo '<div class="alert alert-danger alert-dismissible fade show" role="alert">Gagal menolak pembayaran SPP. Pastikan statusnya masih Pending.<button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()"></button></div>';
         } elseif ($msg === 'acc_failed') {
             echo '<div class="alert alert-danger alert-dismissible fade show" role="alert">Gagal meng-ACC pembayaran SPP. Silakan coba lagi.<button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()"></button></div>';
         } elseif ($msg === 'invalid_data') {

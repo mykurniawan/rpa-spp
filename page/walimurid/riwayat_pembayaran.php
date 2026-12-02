@@ -7,6 +7,7 @@ if (!isset($_SESSION['login_status'])) {
 }
 ?>
 <?php include "../../connect.php";
+include "../../templates/status_badge.php";
 $id_wali = $_SESSION['id_wali'];
 
 $query = mysqli_query($connect, " SELECT 
@@ -96,11 +97,8 @@ if (!$query) {
                                     <!-- <td><?= htmlspecialchars($row['gambar_kwitansi']) ?></td> -->
                                     <td class="text-center">
                                         <?php if (!empty($row['gambar_kwitansi'])) : ?>
-                                            <img
-                                                src="../../assets/kwitansi/<?= htmlspecialchars($row['gambar_kwitansi']) ?>"
-                                                alt="Kwitansi"
-                                                class="img-thumbnail kwitansi-thumb"
-                                                style="max-width:70px; cursor:pointer;"
+                                            <?php $is_pdf = strtolower(pathinfo($row['gambar_kwitansi'], PATHINFO_EXTENSION)) === 'pdf'; ?>
+                                            <button type="button" class="btn p-0 border-0 kwitansi-thumb"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#detailPembayaranModal"
                                                 data-id="<?= htmlspecialchars($row['id_pembayaran']) ?>"
@@ -110,6 +108,12 @@ if (!$query) {
                                                 data-nama="<?= htmlspecialchars($row['nama_siswa']) ?>"
                                                 data-status="<?= htmlspecialchars($row['status_validasi']) ?>"
                                                 data-bukti="<?= htmlspecialchars($row['gambar_kwitansi']) ?>">
+                                                <?php if ($is_pdf) : ?>
+                                                    <span class="btn btn-outline-danger btn-sm">PDF</span>
+                                                <?php else : ?>
+                                                    <img src="../../assets/kwitansi/<?= htmlspecialchars($row['gambar_kwitansi']) ?>" alt="Kwitansi" class="img-thumbnail" style="max-width:70px;">
+                                                <?php endif; ?>
+                                            </button>
                                         <?php else : ?>
                                             <span class="text-muted">-</span>
                                         <?php endif; ?>
@@ -120,7 +124,7 @@ if (!$query) {
     <?= htmlspecialchars($row['status_validasi']) ?>
 </td> -->
 
-                                    <td><?= htmlspecialchars($row['status_validasi']) ?></td>
+                                    <td><?= badge_status($row['status_validasi']) ?></td>
                                     <td>
                                         <button type="button" class="btn btn-primary btn-detail-pembayaran"
                                             data-bs-toggle="modal" data-bs-target="#detailPembayaranModal"
@@ -197,6 +201,8 @@ if (!$query) {
                                                 alt="Bukti Pembayaran"
                                                 class="img-fluid rounded"
                                                 style="max-height:400px;">
+                                            <iframe id="modal-kwitansi-pdf" title="Bukti Pembayaran" class="w-100 border rounded d-none" style="height:400px;"></iframe>
+                                            <a id="modal-kwitansi-link" href="#" target="_blank" class="btn btn-outline-primary btn-sm mt-2 d-none">Buka PDF di tab baru</a>
                                         </div>
 
                                     </tr>
@@ -289,22 +295,30 @@ if (!$query) {
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.kwitansi-thumb').forEach(function(img) {
-            img.addEventListener('click', function() {
+    // Delegasi dari document, supaya tetap jalan setelah tabel digambar ulang (pindah halaman / cari)
+    document.addEventListener('click', function(event) {
+        const thumb = event.target.closest('.kwitansi-thumb');
+        if (!thumb) return;
 
-                document.getElementById('modal-id-pembayaran').textContent = img.dataset.id;
-                document.getElementById('modal-tanggal-bayar').textContent = img.dataset.tanggal;
-                document.getElementById('modal-kelas').textContent = img.dataset.kelas;
-                document.getElementById('modal-semester').textContent = img.dataset.semester;
-                document.getElementById('modal-nama-siswa').textContent = img.dataset.nama;
-                document.getElementById('modal-status').textContent = img.dataset.status;
+        document.getElementById('modal-id-pembayaran').textContent = thumb.dataset.id;
+        document.getElementById('modal-tanggal-bayar').textContent = thumb.dataset.tanggal;
+        document.getElementById('modal-kelas').textContent = thumb.dataset.kelas;
+        document.getElementById('modal-semester').textContent = thumb.dataset.semester;
+        document.getElementById('modal-nama-siswa').textContent = thumb.dataset.nama;
+        document.getElementById('modal-status').textContent = thumb.dataset.status;
 
-                // Gambar kwitansi
-                const gambar = img.dataset.bukti;
-                document.getElementById('modal-kwitansi').src =
-                    '../../assets/kwitansi/' + gambar;
-            });
-        });
+        // Kwitansi: gambar ditampilkan di <img>, PDF di <iframe>
+        const file = '../../assets/kwitansi/' + thumb.dataset.bukti;
+        const isPdf = file.toLowerCase().endsWith('.pdf');
+        const img = document.getElementById('modal-kwitansi');
+        const pdf = document.getElementById('modal-kwitansi-pdf');
+        const link = document.getElementById('modal-kwitansi-link');
+
+        img.src = isPdf ? '' : file;
+        pdf.src = isPdf ? file : 'about:blank';
+        link.href = file;
+        img.classList.toggle('d-none', isPdf);
+        pdf.classList.toggle('d-none', !isPdf);
+        link.classList.toggle('d-none', !isPdf);
     });
 </script>

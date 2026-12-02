@@ -44,8 +44,8 @@ if (!$data) {
                             <input type="text" class="form-control" id="username" name="username" value="<?php echo htmlspecialchars($data['username']); ?>" required>
                         </div>
                         <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" value="<?php echo htmlspecialchars($data['password']); ?>" required>
+                            <label for="password" class="form-label">Password Baru</label>
+                            <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
                         </div>
                         <div class="mb-3">
                             <label for="nama" class="form-label">Nama Lengkap</label>

@@ -63,7 +63,15 @@ $data = mysqli_fetch_assoc($query);
                             <h5>Tanggal Bayar: <?= date('d/m/Y', strtotime($data['tgl_bayar'])); ?></h5>
                         </div>
                         <?php if (!empty($data['gambar_kwitansi'])) : ?>
-                            <img src="../../assets/kwitansi/<?= htmlspecialchars($data['gambar_kwitansi']) ?>" alt="Kwitansi" class="img-thumbnail" style="max-width:500px; position: relative; left: 50%; transform: translateX(-50%); ">
+                            <?php $file_kwitansi = '../../assets/kwitansi/' . htmlspecialchars($data['gambar_kwitansi']); ?>
+                            <?php if (strtolower(pathinfo($data['gambar_kwitansi'], PATHINFO_EXTENSION)) === 'pdf') : ?>
+                                <div class="col-12 text-center">
+                                    <iframe src="<?= $file_kwitansi ?>" title="Kwitansi" class="w-100 border rounded" style="height:600px;"></iframe>
+                                    <a href="<?= $file_kwitansi ?>" target="_blank" class="btn btn-outline-primary btn-sm mt-2">Buka PDF di tab baru</a>
+                                </div>
+                            <?php else : ?>
+                                <img src="<?= $file_kwitansi ?>" alt="Kwitansi" class="img-thumbnail" style="max-width:500px; position: relative; left: 50%; transform: translateX(-50%); ">
+                            <?php endif; ?>
                         <?php else : ?>
                             <span class="text-muted">Tidak ada kwitansi diunggah.</span>
                         <?php endif; ?>
@@ -119,9 +127,17 @@ $data = mysqli_fetch_assoc($query);
                                         readonly>
                                 </div>
 
-                                <button type="submit" name="acc" class="btn btn-success">
-                                    ACC Pembayaran
-                                </button>
+                                <?php if ($data['status_validasi'] === 'Pending') : ?>
+                                    <button type="submit" name="aksi" value="acc" class="btn btn-success">
+                                        ACC Pembayaran
+                                    </button>
+                                    <button type="submit" name="aksi" value="tolak" class="btn btn-danger"
+                                        onclick="return confirm('Tolak pembayaran ini? Status akan menjadi Rejected.');">
+                                        Tolak Pembayaran
+                                    </button>
+                                <?php else : ?>
+                                    <span class="text-muted">Pembayaran ini sudah divalidasi (<?= htmlspecialchars($data['status_validasi']); ?>).</span>
+                                <?php endif; ?>
                                 <a href="acc_pembayaran_spp.php" class="btn btn-secondary">Batal</a>
                             </form>
                         </div>
